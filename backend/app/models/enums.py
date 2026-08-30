@@ -1,0 +1,58 @@
+"""ドメインで使う定数（DB には文字列で保存する）。
+
+値は CLAUDE.md の記載に合わせる。属性コードは小文字、状態・イベントは SCREAMING_SNAKE。
+"""
+
+from enum import StrEnum
+
+
+class MerchantStatus(StrEnum):
+    ACTIVE = "ACTIVE"
+    INACTIVE = "INACTIVE"
+
+
+class SessionStatus(StrEnum):
+    CREATED = "CREATED"
+    OPENED = "OPENED"
+    CONSENTED = "CONSENTED"
+    VERIFYING = "VERIFYING"
+    VERIFIED = "VERIFIED"
+    COMPLETED = "COMPLETED"
+    # 異常系
+    EXPIRED = "EXPIRED"
+    CANCELLED = "CANCELLED"
+    VERIFICATION_FAILED = "VERIFICATION_FAILED"
+    REGISTRATION_FAILED = "REGISTRATION_FAILED"
+
+
+class VerificationStatus(StrEnum):
+    PENDING = "PENDING"
+    VERIFIED = "VERIFIED"
+    FAILED = "FAILED"
+
+
+class AttributeCode(StrEnum):
+    NAME = "name"
+    BIRTH_DATE = "birth_date"
+    ADDRESS = "address"
+    AGE_OVER_20 = "age_over_20"
+
+
+class ActorType(StrEnum):
+    STORE = "STORE"
+    USER = "USER"
+    SYSTEM = "SYSTEM"
+    PROVIDER = "PROVIDER"
+
+
+class AuditEventType(StrEnum):
+    SESSION_CREATED = "SESSION_CREATED"
+    SESSION_OPENED = "SESSION_OPENED"
+    CONSENT_ACCEPTED = "CONSENT_ACCEPTED"
+    CONSENT_REJECTED = "CONSENT_REJECTED"
+    VERIFICATION_STARTED = "VERIFICATION_STARTED"
+    VERIFICATION_SUCCEEDED = "VERIFICATION_SUCCEEDED"
+    VERIFICATION_FAILED = "VERIFICATION_FAILED"
+    MEMBER_CREATED = "MEMBER_CREATED"
+    REGISTRATION_COMPLETED = "REGISTRATION_COMPLETED"
+    SESSION_EXPIRED = "SESSION_EXPIRED"
