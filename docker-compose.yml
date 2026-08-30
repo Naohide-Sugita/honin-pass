@@ -25,6 +25,7 @@ services:
     environment:
       APP_ENV: local
       DATABASE_URL: postgresql+psycopg://honin:honin@postgres:5432/honin_pass
+      PUBLIC_BASE_URL: http://localhost:3000
     ports:
       - "8000:8000"
     volumes:

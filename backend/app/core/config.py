@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # PostgreSQL 接続文字列（必須）。例: postgresql+psycopg://user:pass@host:5432/dbname
     database_url: str
 
+    # ユーザー向け登録 URL の基底。registration_url = {public_base_url}/r/{public_token}
+    public_base_url: str = Field(default="http://localhost:3000")
+
     @property
     def is_local(self) -> bool:
         return self.app_env == "local"
