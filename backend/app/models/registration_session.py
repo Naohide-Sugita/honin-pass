@@ -37,6 +37,7 @@ class RegistrationSession(Base):
     created_at = created_at_col()
     updated_at = updated_at_col()
 
+    store: Mapped["Store"] = relationship(back_populates="sessions")  # noqa: F821
     consent: Mapped["Consent | None"] = relationship(  # noqa: F821
         back_populates="session", uselist=False
     )

@@ -28,3 +28,17 @@ class RegistrationSessionCreated(BaseModel):
     registration_url: str
     status: str
     expires_at: datetime
+
+
+class PublicSession(BaseModel):
+    """ユーザー向けセッション取得レスポンス。
+
+    内部 ID（store_id / session_id）は返さない。表示に必要な最小限だけ。
+    """
+
+    merchant_name: str
+    store_name: str
+    purpose: str
+    required_attributes: list[str]
+    status: str
+    expires_at: datetime

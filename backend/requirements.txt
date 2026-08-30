@@ -7,3 +7,6 @@ pydantic-settings==2.15.0
 sqlalchemy==2.0.44
 alembic==1.17.1
 psycopg[binary]==3.2.12
+
+# QR 生成（登録 URL のみをエンコード）
+segno==1.6.6

@@ -36,3 +36,6 @@ class Store(Base):
     created_at = created_at_col()
 
     merchant: Mapped["Merchant"] = relationship(back_populates="stores")
+    sessions: Mapped[list["RegistrationSession"]] = relationship(  # noqa: F821
+        back_populates="store"
+    )
