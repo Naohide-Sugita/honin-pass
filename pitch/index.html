@@ -472,110 +472,15 @@
     }
   }
 
-  /* portrait or very short: drop the 16:9 frame, stack, scale by rem */
-  @media (max-aspect-ratio: 1 / 1), (max-height: 460px) {
+  /* keep the 16:9 slide on every screen; just fit it to the viewport.
+     on a narrow / portrait phone the slide simply scales down to width
+     (whole slide visible, swipe to change, no pinch-zoom). */
+  @media (max-width: 640px) {
     .slide {
-      padding: 14px 12px var(--navh);
-    }
-    .stage {
-      width: 100%;
-      aspect-ratio: auto;
-      height: 100%;
-      max-height: none;
-      overflow-y: auto;
-      --fs-eyebrow: 0.72rem;
-      --fs-h1: clamp(1.35rem, 5.4vw, 1.95rem);
-      --fs-brand: clamp(2.3rem, 12vw, 3.2rem);
-      --fs-body: 0.92rem;
-      --fs-bullet: 0.9rem;
-      --fs-small: 0.78rem;
-      --fs-turn: 1.02rem;
-      --pad: 22px;
-      --gap: 18px;
-    }
-    .pane {
-      position: static;
-      min-height: 100%;
-    }
-    .marker {
-      font-size: 3.4rem;
-      top: 10px;
-      right: 16px;
-    }
-    .plist {
-      grid-template-columns: 1fr;
-      gap: 9px 0;
-      margin-top: 14px;
-    }
-    .strip svg,
-    .flow svg {
-      max-height: none;
-      width: 100%;
-    }
-    .slide-3 .pane {
-      padding-top: 22px;
-      padding-bottom: 22px;
-    }
-    .slide-3 .lead {
-      margin-top: 10px;
-    }
-    .flowlabel {
-      margin-top: 20px;
-      font-size: 0.82rem;
-    }
-    .flow {
-      margin-top: 12px;
+      padding: 12px 10px calc(var(--navh) - 12px);
     }
     .hint {
       display: none;
-    }
-    .pillars {
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 16px;
-      margin-top: 16px;
-    }
-    .pillars b {
-      font-size: 1rem;
-    }
-    .pillars span {
-      font-size: 0.76rem;
-    }
-    .s3demo {
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-    }
-    .qrcard {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-      max-width: none;
-      padding: 16px;
-    }
-    .qrcard .qr svg {
-      width: 180px;
-    }
-    .qrcard .cap {
-      font-size: 0.9rem;
-    }
-    .qrcard .dsub {
-      font-size: 0.76rem;
-    }
-    .qrcard .u {
-      font-size: 0.72rem;
-    }
-    .qrcard .tap {
-      font-size: 0.72rem;
-    }
-    .foot {
-      align-self: stretch;
-      padding-left: 0;
-      padding-top: 14px;
-      border-left: none;
-      border-top: 1px solid var(--line);
-      font-size: 0.76rem;
     }
   }
 </style>
