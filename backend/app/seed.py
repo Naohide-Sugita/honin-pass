@@ -9,6 +9,7 @@
 """
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal
 from app.models import Merchant, Store
@@ -19,8 +20,10 @@ DEMO_STORES = [
 ]
 
 
-def seed() -> None:
-    db = SessionLocal()
+def seed(db: Session | None = None) -> dict:
+    """デモ用の merchant / store を用意し、その ID を返す（結合テストの起点に使う）。"""
+    own = db is None
+    db = db or SessionLocal()
     try:
         merchant = db.scalar(
             select(Merchant).where(Merchant.name == DEMO_MERCHANT_NAME)
@@ -33,6 +36,7 @@ def seed() -> None:
         else:
             print(f"merchant exists: {merchant.name} ({merchant.id})")
 
+        stores: list[Store] = []
         for spec in DEMO_STORES:
             store = db.scalar(
                 select(Store).where(Store.store_code == spec["store_code"])
@@ -44,10 +48,19 @@ def seed() -> None:
                 print(f"created store: {store.name} ({store.id})")
             else:
                 print(f"store exists: {store.name} ({store.id})")
+            stores.append(store)
 
         db.commit()
+        return {
+            "merchant_id": str(merchant.id),
+            "stores": [
+                {"store_id": str(s.id), "store_code": s.store_code, "name": s.name}
+                for s in stores
+            ],
+        }
     finally:
-        db.close()
+        if own:
+            db.close()
 
 
 if __name__ == "__main__":

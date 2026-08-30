@@ -1,0 +1,107 @@
+{
+  "session_id": "fa11f11f-ab93-408f-9d40-5ad2b944ebeb",
+  "created_at": "2026-08-30T11:31:30.141212Z",
+  "merchant_name": "本人パスデモ株式会社",
+  "store_name": "本人パスデモ渋谷店",
+  "purpose": "酒類提供時の年齢確認",
+  "status": "COMPLETED",
+  "verification_status": "VERIFIED",
+  "verification_method": "MOCK_JPKI_PF",
+  "member_id": null,
+  "required_attributes": [
+    "age_over_20"
+  ],
+  "expires_at": "2026-08-30T11:41:30.141881Z",
+  "completed_at": "2026-08-30T11:31:30.972753Z",
+  "consent": {
+    "accepted": true,
+    "consented_at": "2026-08-30T11:31:30.886231Z",
+    "purpose_snapshot": "酒類提供時の年齢確認",
+    "recipient_snapshot": "本人パスデモ株式会社",
+    "attributes": [
+      "age_over_20"
+    ]
+  },
+  "verification": {
+    "provider": "mock_jpki_pf",
+    "status": "VERIFIED",
+    "subject_id": "mock_subject_001",
+    "verified_at": "2026-08-30T11:31:30.971881Z",
+    "failure_reason_code": null,
+    "verified_attribute_codes": [
+      "birth_date"
+    ]
+  },
+  "provided_to_company": [],
+  "member": null,
+  "audit_logs": [
+    {
+      "event_type": "SESSION_CREATED",
+      "actor_type": "STORE",
+      "occurred_at": "2026-08-30T11:31:30.142753Z",
+      "provider": null,
+      "required_condition": null,
+      "result": null,
+      "provided_attributes": null,
+      "metadata": null
+    },
+    {
+      "event_type": "SESSION_OPENED",
+      "actor_type": "USER",
+      "occurred_at": "2026-08-30T11:31:30.737543Z",
+      "provider": null,
+      "required_condition": null,
+      "result": null,
+      "provided_attributes": null,
+      "metadata": null
+    },
+    {
+      "event_type": "CONSENT_ACCEPTED",
+      "actor_type": "USER",
+      "occurred_at": "2026-08-30T11:31:30.888708Z",
+      "provider": null,
+      "required_condition": null,
+      "result": null,
+      "provided_attributes": {
+        "attributes": [
+          "age_over_20"
+        ]
+      },
+      "metadata": null
+    },
+    {
+      "event_type": "VERIFICATION_STARTED",
+      "actor_type": "USER",
+      "occurred_at": "2026-08-30T11:31:30.904510Z",
+      "provider": "mock_jpki_pf",
+      "required_condition": null,
+      "result": null,
+      "provided_attributes": null,
+      "metadata": null
+    },
+    {
+      "event_type": "VERIFICATION_SUCCEEDED",
+      "actor_type": "PROVIDER",
+      "occurred_at": "2026-08-30T11:31:30.972827Z",
+      "provider": "mock_jpki_pf",
+      "required_condition": null,
+      "result": null,
+      "provided_attributes": null,
+      "metadata": null
+    },
+    {
+      "event_type": "REGISTRATION_COMPLETED",
+      "actor_type": "SYSTEM",
+      "occurred_at": "2026-08-30T11:31:30.972895Z",
+      "provider": "mock_jpki_pf",
+      "required_condition": "AGE_OVER_20",
+      "result": "PASS",
+      "provided_attributes": {
+        "attributes": []
+      },
+      "metadata": {
+        "verification_method": "MOCK_JPKI_PF"
+      }
+    }
+  ]
+}

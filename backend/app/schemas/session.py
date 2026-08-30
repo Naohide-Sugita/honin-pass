@@ -15,7 +15,8 @@ class RegistrationSessionCreate(BaseModel):
     purpose: str = Field(min_length=1, max_length=500)
     # 未知の属性コードは弾く（AttributeCode の値のみ許可）
     required_attributes: list[AttributeCode] = Field(min_length=1)
-    expires_in_seconds: int = Field(default=600, ge=60, le=3600)
+    # 下限を短くしているのは結合テストで期限切れを再現するため。運用上は 600 前後。
+    expires_in_seconds: int = Field(default=600, ge=1, le=3600)
 
 
 class RegistrationSessionCreated(BaseModel):

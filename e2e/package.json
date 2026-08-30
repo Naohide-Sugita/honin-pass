@@ -1,0 +1,11 @@
+{
+  "name": "honin-pass-e2e",
+  "private": true,
+  "description": "本人パス 結合テスト（Playwright, T-01〜）",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

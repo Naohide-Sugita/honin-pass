@@ -52,7 +52,12 @@ export default function RegistrationFlowPage() {
   }, [token, fail]);
 
   const routeByStatus = useCallback((data: PublicSession) => {
-    if (["COMPLETED", "REGISTRATION_FAILED"].includes(data.status)) setStep("done");
+    if (
+      ["COMPLETED", "REGISTRATION_FAILED", "VERIFICATION_FAILED"].includes(
+        data.status,
+      )
+    )
+      setStep("done");
     else if (data.status === "CANCELLED") setStep("cancelled");
     else if (["CONSENTED", "VERIFYING"].includes(data.status)) setStep("verify");
     else setStep("consent");
@@ -236,6 +241,15 @@ export default function RegistrationFlowPage() {
 
 function Done({ session }: { session: PublicSession }) {
   const r = session.result;
+
+  if (session.status === "VERIFICATION_FAILED") {
+    return (
+      <>
+        <h1 style={styles.h1}>本人確認に失敗しました</h1>
+        <p>会員登録は行われませんでした。店舗にお問い合わせください。</p>
+      </>
+    );
+  }
 
   if (!r || r.failed || session.status === "REGISTRATION_FAILED") {
     return (

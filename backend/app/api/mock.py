@@ -12,6 +12,7 @@ from app.api.deps import get_db
 from app.core.config import get_settings
 from app.providers import get_provider
 from app.schemas.verification import MockComplete, VerificationView
+from app.seed import seed as run_seed
 from app.services import verification_service
 from app.services.errors import VerificationNotFound
 
@@ -21,6 +22,13 @@ router = APIRouter(prefix="/api/v1/mock", tags=["mock"])
 def _guard_local() -> None:
     if not get_settings().is_local:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+
+@router.post("/seed")
+def seed_demo_data(db: Session = Depends(get_db)) -> dict:
+    """デモ用 merchant / store を用意して ID を返す（結合テストの起点。開発環境限定）。"""
+    _guard_local()
+    return run_seed(db)
 
 
 @router.post(
