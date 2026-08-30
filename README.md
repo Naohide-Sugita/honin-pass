@@ -9,16 +9,13 @@
 
 ## プレゼン資料
 
-サービスの狙いを 3 ページにまとめたピッチ資料。
+[![プレゼン資料 1ページ目](pitch/slide-1.png)](https://naohide-sugita.github.io/honin-pass/pitch/)
 
-**▶ [スライドで見る](https://naohide-sugita.github.io/honin-pass/pitch/)**（横送り・矢印キー / スワイプ対応。GitHub Pages）
+[![プレゼン資料 2ページ目](pitch/slide-2.png)](https://naohide-sugita.github.io/honin-pass/pitch/)
 
-[![本人パス ピッチ資料（1 ページ目）](pitch/slide-1.png)](https://naohide-sugita.github.io/honin-pass/pitch/)
+[![プレゼン資料 3ページ目](pitch/slide-3.png)](https://naohide-sugita.github.io/honin-pass/pitch/)
 
-- PDF（オフライン用）: [`pitch/honin-pass-pitch.pdf`](pitch/honin-pass-pitch.pdf)（3 ページ・16:9）
-- 各ページ画像: [1 ページ目](pitch/slide-1.png)／[2 ページ目](pitch/slide-2.png)／[3 ページ目](pitch/slide-3.png)
-
-構成：1) 利用者の困りごと　2) 企業の困りごと　3) 本人パスと、バックエンドのデータの流れ（マイナンバーカードの公的個人認証〈発行・失効管理は J-LIS〉 → JPKI の署名検証者〈プラットフォーム事業者〉 → 本人パス〈本人の同意で最小化〉 → 店舗・企業の会員 DB）。3 ページ目にデモへの QR も掲載。
+▶ [スライドで見る](https://naohide-sugita.github.io/honin-pass/pitch/)（横送り・スワイプ対応）
 
 ### 動作デモ（GCP Cloud Run + Neon）
 

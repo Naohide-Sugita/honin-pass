@@ -439,9 +439,6 @@
     transition: opacity 0.5s;
     z-index: 6;
   }
-  .rotate {
-    display: none;
-  }
 
   .slide .pane > * {
     opacity: 0;
@@ -581,28 +578,11 @@
       font-size: 0.76rem;
     }
   }
-  @media (max-aspect-ratio: 0.85 / 1) {
-    .rotate {
-      display: block;
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      top: 6px;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      color: var(--indigo-soft);
-      z-index: 6;
-    }
-    .slide {
-      padding-top: 26px;
-    }
-  }
 </style>
 </head>
 <body>
 
 <div class="deck" id="deck">
-  <p class="rotate">端末を横向きにすると読みやすくなります</p>
   <div class="track" id="track">
     <!-- 1 -->
     <section class="slide slide-1" data-i="0">
