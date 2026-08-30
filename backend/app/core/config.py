@@ -26,6 +26,15 @@ class Settings(BaseSettings):
     # ユーザー向け登録 URL の基底。registration_url = {public_base_url}/r/{public_token}
     public_base_url: str = Field(default="http://localhost:3000")
 
+    # CORS 許可オリジン（カンマ区切り）。フロント（Next.js）からの呼び出しを許可する。
+    cors_origins: str = Field(
+        default="http://localhost:3000,http://127.0.0.1:3000"
+    )
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
     @property
     def is_local(self) -> bool:
         return self.app_env == "local"

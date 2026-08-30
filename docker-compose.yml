@@ -39,6 +39,8 @@ services:
     environment:
       # ブラウザから叩くのでホスト側のポートを指す
       NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      # Windows のバインドマウントでは inotify が効かないのでポーリングで監視する
+      WATCHPACK_POLLING: "true"
     ports:
       - "3000:3000"
     volumes:
