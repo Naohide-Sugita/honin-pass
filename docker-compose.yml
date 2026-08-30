@@ -1,5 +1,9 @@
 # ローカル開発用の一括起動。frontend / api / postgres の 3 サービス。
 # 本番（デプロイ）は GCP Cloud Run + Neon（CLAUDE.md §3）で、この compose は使わない。
+#
+# スマホ実機で開く場合はリポジトリ直下に .env を置き、PC の LAN IP を指定する:
+#   LAN_HOST=192.168.x.x
+# 未指定なら localhost（PC ブラウザのみ）。.env は git 管理しない。
 
 services:
   postgres:
@@ -25,7 +29,8 @@ services:
     environment:
       APP_ENV: local
       DATABASE_URL: postgresql+psycopg://honin:honin@postgres:5432/honin_pass
-      PUBLIC_BASE_URL: http://localhost:3000
+      PUBLIC_BASE_URL: "http://${LAN_HOST:-localhost}:3000"
+      CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://${LAN_HOST:-localhost}:3000"
     ports:
       - "8000:8000"
     volumes:
@@ -37,8 +42,8 @@ services:
   frontend:
     build: ./frontend
     environment:
-      # ブラウザから叩くのでホスト側のポートを指す
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      # ブラウザ（PC / スマホ）から叩くのでホスト側のポートを指す
+      NEXT_PUBLIC_API_BASE_URL: "http://${LAN_HOST:-localhost}:8000"
       # Windows のバインドマウントでは inotify が効かないのでポーリングで監視する
       WATCHPACK_POLLING: "true"
     ports:
