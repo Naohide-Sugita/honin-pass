@@ -1,0 +1,37 @@
+"""アプリ設定。環境変数（または backend/.env）から読み込む。
+
+必須の環境変数が無い場合は、起動時に分かりやすいエラーで停止させる
+（`04-python-rules.md`：必須の環境変数がない場合は処理を開始しない）。
+"""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # 実行環境。"local" / "production"。Mock PF API の有効・無効などの切替に使う。
+    app_env: str = Field(default="local")
+
+    # PostgreSQL 接続文字列（必須）。例: postgresql+psycopg://user:pass@host:5432/dbname
+    database_url: str
+
+    @property
+    def is_local(self) -> bool:
+        return self.app_env == "local"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """設定を1度だけ読み込んで使い回す。
+
+    必須値が無いと pydantic が ValidationError を送出し、起動が止まる。
+    """
+    return Settings()

@@ -1,0 +1,4 @@
+# 本人パス API の依存。最小限のみ。追加は必要になった時点で行う。
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic-settings==2.15.0
