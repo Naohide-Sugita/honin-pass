@@ -56,14 +56,8 @@ def create_session(
     return session
 
 
-def get_public_session(db: Session, public_token: str) -> RegistrationSession:
-    """ユーザーが QR から開いたときのセッション取得。
-
-    - 見つからなければ SessionNotFound
-    - 期限切れ（CREATED / OPENED のまま expires_at 超過）なら EXPIRED へ遷移して SessionExpired
-    - 完了済みなど再利用不可なら SessionConflict
-    - CREATED なら OPENED へ遷移し SESSION_OPENED を記録（QR 読取に相当）
-    """
+def load_by_token(db: Session, public_token: str) -> RegistrationSession:
+    """public_token でセッションを引く。無ければ SessionNotFound。"""
     session = db.scalar(
         select(RegistrationSession).where(
             RegistrationSession.public_token == public_token
@@ -71,11 +65,13 @@ def get_public_session(db: Session, public_token: str) -> RegistrationSession:
     )
     if session is None:
         raise SessionNotFound(public_token)
+    return session
 
-    now = datetime.now(UTC)
+
+def expire_if_needed(db: Session, session: RegistrationSession) -> None:
+    """CREATED / OPENED のまま期限切れなら EXPIRED へ遷移して SessionExpired を送出。"""
     status = SessionStatus(session.status)
-
-    if status in _PRE_VERIFICATION_STATUSES and session.expires_at <= now:
+    if status in _PRE_VERIFICATION_STATUSES and session.expires_at <= datetime.now(UTC):
         session.status = SessionStatus.EXPIRED
         record_event(
             db,
@@ -84,8 +80,21 @@ def get_public_session(db: Session, public_token: str) -> RegistrationSession:
             actor_type=ActorType.SYSTEM,
         )
         db.commit()
-        raise SessionExpired(public_token)
+        raise SessionExpired(str(session.public_token))
 
+
+def get_public_session(db: Session, public_token: str) -> RegistrationSession:
+    """ユーザーが QR から開いたときのセッション取得。
+
+    - 見つからなければ SessionNotFound
+    - 期限切れなら EXPIRED へ遷移して SessionExpired
+    - 完了済み・取消済みなど再利用不可なら SessionConflict
+    - CREATED なら OPENED へ遷移し SESSION_OPENED を記録（QR 読取に相当）
+    """
+    session = load_by_token(db, public_token)
+    expire_if_needed(db, session)
+
+    status = SessionStatus(session.status)
     if status is SessionStatus.EXPIRED:
         raise SessionExpired(public_token)
     if status in {SessionStatus.CANCELLED, SessionStatus.COMPLETED}:
@@ -93,7 +102,7 @@ def get_public_session(db: Session, public_token: str) -> RegistrationSession:
 
     if status is SessionStatus.CREATED:
         session.status = SessionStatus.OPENED
-        session.opened_at = now
+        session.opened_at = datetime.now(UTC)
         record_event(
             db,
             session_id=session.id,

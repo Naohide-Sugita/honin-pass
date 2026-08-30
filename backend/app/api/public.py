@@ -1,12 +1,18 @@
-"""公開（ユーザー向け）：QR から開くセッション。"""
+"""公開（ユーザー向け）：QR から開くセッションと同意。"""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
+from app.schemas.consent import ConsentCreate, ConsentResult
 from app.schemas.session import PublicSession
-from app.services import session_service
-from app.services.errors import SessionConflict, SessionExpired, SessionNotFound
+from app.services import consent_service, session_service
+from app.services.errors import (
+    ConsentInvalid,
+    SessionConflict,
+    SessionExpired,
+    SessionNotFound,
+)
 
 router = APIRouter(prefix="/api/v1/public", tags=["public"])
 
@@ -42,4 +48,39 @@ def get_public_registration_session(
         required_attributes=list(session.required_attributes),
         status=session.status,
         expires_at=session.expires_at,
+    )
+
+
+@router.post(
+    "/registration-sessions/{public_token}/consents",
+    response_model=ConsentResult,
+    status_code=status.HTTP_201_CREATED,
+)
+def submit_consent(
+    public_token: str,
+    payload: ConsentCreate,
+    db: Session = Depends(get_db),
+) -> ConsentResult:
+    try:
+        session = consent_service.submit_consent(db, public_token, payload)
+    except SessionNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="session not found"
+        ) from exc
+    except SessionExpired as exc:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE, detail="このQRは期限切れです"
+        ) from exc
+    except SessionConflict as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
+    except ConsentInvalid as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    consented = [a.attribute_code for a in session.consent.attributes] if session.consent else []
+    return ConsentResult(
+        session_status=session.status,
+        accepted=payload.accepted,
+        attributes=consented,
     )

@@ -21,3 +21,7 @@ class SessionExpired(ServiceError):
 
 class SessionConflict(ServiceError):
     """完了済み・取消済みなど、現在の状態では許可されない操作。"""
+
+
+class ConsentInvalid(ServiceError):
+    """同意内容が不正（要求外の属性、空の属性など）。"""
