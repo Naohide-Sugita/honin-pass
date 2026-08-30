@@ -1,0 +1,50 @@
+# ローカル開発用の一括起動。frontend / api / postgres の 3 サービス。
+# 本番（デプロイ）は GCP Cloud Run + Neon（CLAUDE.md §3）で、この compose は使わない。
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: honin
+      POSTGRES_PASSWORD: honin
+      POSTGRES_DB: honin_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U honin -d honin_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    # 接続先はコンテナ間で解決できるサービス名 postgres。
+    # venv 直実行時の backend/.env（localhost）はここでは使わず、compose 側で明示する。
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://honin:honin@postgres:5432/honin_pass
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      # ブラウザから叩くのでホスト側のポートを指す
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
