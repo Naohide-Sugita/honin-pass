@@ -1,0 +1,5 @@
+# 開発・テスト用の追加依存。本番イメージには含めない。
+-r requirements.txt
+
+pytest==8.4.2
+httpx==0.28.1
