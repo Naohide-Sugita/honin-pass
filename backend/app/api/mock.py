@@ -19,15 +19,15 @@ from app.services.errors import VerificationNotFound
 router = APIRouter(prefix="/api/v1/mock", tags=["mock"])
 
 
-def _guard_local() -> None:
-    if not get_settings().is_local:
+def _guard_mock_enabled() -> None:
+    if not get_settings().enable_mock_pf:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
 
 @router.post("/seed")
 def seed_demo_data(db: Session = Depends(get_db)) -> dict:
-    """デモ用 merchant / store を用意して ID を返す（結合テストの起点。開発環境限定）。"""
-    _guard_local()
+    """デモ用 merchant / store を用意して ID を返す（結合テストの起点。production では無効）。"""
+    _guard_mock_enabled()
     return run_seed(db)
 
 
@@ -40,7 +40,7 @@ def complete_mock_verification(
     payload: MockComplete,
     db: Session = Depends(get_db),
 ) -> VerificationView:
-    _guard_local()
+    _guard_mock_enabled()
     try:
         verification = verification_service.get_verification(db, verification_id)
     except VerificationNotFound as exc:

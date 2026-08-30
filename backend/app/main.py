@@ -26,8 +26,8 @@ app.include_router(public.router)
 app.include_router(callbacks.router)
 app.include_router(admin.router)
 
-# Mock PF API は開発環境限定
-if settings.is_local:
+# Mock PF / seed API は production では無効
+if settings.enable_mock_pf:
     app.include_router(mock.router)
 
 

@@ -17,10 +17,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # 実行環境。"local" / "production"。Mock PF API の有効・無効などの切替に使う。
+    # 実行環境。"local" / "demo" / "production"。
+    #   local      : ローカル開発（Docker Compose）
+    #   demo       : デプロイ済みの動作デモ（実 PF が無いので Mock PF を有効のままにする）
+    #   production : 本番想定（Mock PF は無効）
     app_env: str = Field(default="local")
 
     # PostgreSQL 接続文字列（必須）。例: postgresql+psycopg://user:pass@host:5432/dbname
+    # Neon 等が渡す postgresql:// 形式は psycopg ドライバ指定へ正規化する。
     database_url: str
 
     # ユーザー向け登録 URL の基底。registration_url = {public_base_url}/r/{public_token}
@@ -39,8 +43,21 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
+    def sqlalchemy_url(self) -> str:
+        """SQLAlchemy / Alembic 用の接続 URL。ドライバ未指定なら psycopg を補う。"""
+        url = self.database_url
+        if url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
+    @property
     def is_local(self) -> bool:
         return self.app_env == "local"
+
+    @property
+    def enable_mock_pf(self) -> bool:
+        """Mock PF / seed API を有効にするか。production 以外で有効。"""
+        return self.app_env != "production"
 
 
 @lru_cache

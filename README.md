@@ -169,6 +169,77 @@ npx playwright test
 
 ---
 
+## デプロイ（GCP Cloud Run + Neon）
+
+動作デモを公開する手順。無料枠内（$0）を想定。実 JPKI が無いため、デプロイ環境でも Mock PF を有効にする（`APP_ENV=demo`）。
+
+### 前提
+
+- Google Cloud アカウント（請求先アカウントの紐付けが必要。無料枠内なら課金されない）
+- `gcloud` CLI、Docker
+- Neon アカウント（無料）
+
+### 1. Neon で PostgreSQL を用意
+
+[neon.tech](https://neon.tech) でプロジェクトを作成し、接続文字列（**直接接続**の方）を控える。
+例：`postgresql://user:pass@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
+
+### 2. GCP を準備
+
+```bash
+gcloud auth login
+gcloud config set project <PROJECT_ID>
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com
+gcloud artifacts repositories create honin-pass --repository-format=docker --location=asia-northeast1
+gcloud auth configure-docker asia-northeast1-docker.pkg.dev
+```
+
+### 3. API をデプロイ（先に）
+
+```bash
+REPO=asia-northeast1-docker.pkg.dev/<PROJECT_ID>/honin-pass
+docker build -f backend/Dockerfile.prod -t $REPO/api:latest backend
+docker push $REPO/api:latest
+gcloud run deploy honin-pass-api --image $REPO/api:latest --region asia-northeast1 --allow-unauthenticated --set-env-vars "APP_ENV=demo,DATABASE_URL=<Neon の接続文字列>,ADMIN_API_KEY=<ランダムな文字列>"
+```
+
+表示された **Service URL**（例 `https://honin-pass-api-xxxx.a.run.app`）を控える。
+
+### 4. フロントをデプロイ（API URL をビルド時に埋め込む）
+
+```bash
+docker build -f frontend/Dockerfile.prod --build-arg NEXT_PUBLIC_API_BASE_URL=<API の Service URL> -t $REPO/web:latest frontend
+docker push $REPO/web:latest
+gcloud run deploy honin-pass-web --image $REPO/web:latest --region asia-northeast1 --allow-unauthenticated
+```
+
+フロントの **Service URL**（例 `https://honin-pass-web-yyyy.a.run.app`）を控える。
+
+### 5. API に CORS / 登録 URL の基底を設定（環境変数のみ更新、再ビルド不要）
+
+```bash
+gcloud run services update honin-pass-api --region asia-northeast1 --update-env-vars "PUBLIC_BASE_URL=<フロントの Service URL>,CORS_ORIGINS=<フロントの Service URL>"
+```
+
+### 6. 確認
+
+```bash
+curl -X POST <API の Service URL>/api/v1/mock/seed   # デモ店舗を投入（初回のみ）
+```
+
+- フロント：`<フロントの Service URL>` をスマホで開く
+- API ドキュメント：`<API の Service URL>/docs`
+- 管理画面：`<フロントの Service URL>/admin`（管理キーは手順 3 で設定した `ADMIN_API_KEY`）
+
+### 補足
+
+- `alembic upgrade head` は API コンテナの起動時に自動実行される。
+- 認証情報を環境変数で渡す簡易版。より厳密には Secret Manager（`gcloud run ... --set-secrets`）を使う。
+- Neon はアイドルで自動停止するため、久しぶりの初回アクセスは数秒待つ。
+- 本番運用では `APP_ENV=production` にして Mock PF を無効化し、実 PF Adapter を実装する。
+
+---
+
 ## ライセンス
 
 MIT License（[`LICENSE`](LICENSE)）

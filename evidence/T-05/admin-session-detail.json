@@ -1,6 +1,6 @@
 {
-  "session_id": "fa11f11f-ab93-408f-9d40-5ad2b944ebeb",
-  "created_at": "2026-08-30T11:31:30.141212Z",
+  "session_id": "3781a974-a9eb-46bd-9cb8-bf7043a04e05",
+  "created_at": "2026-08-30T12:07:37.112332Z",
   "merchant_name": "本人パスデモ株式会社",
   "store_name": "本人パスデモ渋谷店",
   "purpose": "酒類提供時の年齢確認",
@@ -11,11 +11,11 @@
   "required_attributes": [
     "age_over_20"
   ],
-  "expires_at": "2026-08-30T11:41:30.141881Z",
-  "completed_at": "2026-08-30T11:31:30.972753Z",
+  "expires_at": "2026-08-30T12:17:37.112906Z",
+  "completed_at": "2026-08-30T12:07:37.989204Z",
   "consent": {
     "accepted": true,
-    "consented_at": "2026-08-30T11:31:30.886231Z",
+    "consented_at": "2026-08-30T12:07:37.896476Z",
     "purpose_snapshot": "酒類提供時の年齢確認",
     "recipient_snapshot": "本人パスデモ株式会社",
     "attributes": [
@@ -26,7 +26,7 @@
     "provider": "mock_jpki_pf",
     "status": "VERIFIED",
     "subject_id": "mock_subject_001",
-    "verified_at": "2026-08-30T11:31:30.971881Z",
+    "verified_at": "2026-08-30T12:07:37.988483Z",
     "failure_reason_code": null,
     "verified_attribute_codes": [
       "birth_date"
@@ -38,7 +38,7 @@
     {
       "event_type": "SESSION_CREATED",
       "actor_type": "STORE",
-      "occurred_at": "2026-08-30T11:31:30.142753Z",
+      "occurred_at": "2026-08-30T12:07:37.113819Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -48,7 +48,7 @@
     {
       "event_type": "SESSION_OPENED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:30.737543Z",
+      "occurred_at": "2026-08-30T12:07:37.760829Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -58,7 +58,7 @@
     {
       "event_type": "CONSENT_ACCEPTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:30.888708Z",
+      "occurred_at": "2026-08-30T12:07:37.898535Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -72,7 +72,7 @@
     {
       "event_type": "VERIFICATION_STARTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:30.904510Z",
+      "occurred_at": "2026-08-30T12:07:37.915593Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -82,7 +82,7 @@
     {
       "event_type": "VERIFICATION_SUCCEEDED",
       "actor_type": "PROVIDER",
-      "occurred_at": "2026-08-30T11:31:30.972827Z",
+      "occurred_at": "2026-08-30T12:07:37.989267Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -92,7 +92,7 @@
     {
       "event_type": "REGISTRATION_COMPLETED",
       "actor_type": "SYSTEM",
-      "occurred_at": "2026-08-30T11:31:30.972895Z",
+      "occurred_at": "2026-08-30T12:07:37.989309Z",
       "provider": "mock_jpki_pf",
       "required_condition": "AGE_OVER_20",
       "result": "PASS",

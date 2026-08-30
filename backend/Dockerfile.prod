@@ -1,0 +1,16 @@
+# Cloud Run 向け。ローカル開発は backend/Dockerfile を使う。
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Cloud Run は PORT を注入する（既定 8080）
+ENV PORT=8080
+
+# 起動時にマイグレーションを適用してから API を立ち上げる（冪等）。
+# exec で uvicorn を PID 1 にし、Cloud Run の SIGTERM を受け取れるようにする。
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

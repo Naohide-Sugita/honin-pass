@@ -14,7 +14,7 @@ from app.core.config import get_settings
 _settings = get_settings()
 
 engine = create_engine(
-    _settings.database_url,
+    _settings.sqlalchemy_url,
     pool_pre_ping=True,
     pool_size=5,
     max_overflow=5,

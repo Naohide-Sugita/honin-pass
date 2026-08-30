@@ -1,6 +1,6 @@
 {
-  "session_id": "98bd968e-d0df-4388-a68f-6d6bc1c41c98",
-  "created_at": "2026-08-30T11:31:24.237200Z",
+  "session_id": "b04a31e1-c3d7-4c57-bba3-fb11f976c67a",
+  "created_at": "2026-08-30T12:07:31.265423Z",
   "merchant_name": "本人パスデモ株式会社",
   "store_name": "本人パスデモ渋谷店",
   "purpose": "結合テスト",
@@ -13,11 +13,11 @@
     "birth_date",
     "address"
   ],
-  "expires_at": "2026-08-30T11:41:24.237676Z",
+  "expires_at": "2026-08-30T12:17:31.266044Z",
   "completed_at": null,
   "consent": {
     "accepted": true,
-    "consented_at": "2026-08-30T11:31:24.973526Z",
+    "consented_at": "2026-08-30T12:07:32.013041Z",
     "purpose_snapshot": "結合テスト",
     "recipient_snapshot": "本人パスデモ株式会社",
     "attributes": [
@@ -40,7 +40,7 @@
     {
       "event_type": "SESSION_CREATED",
       "actor_type": "STORE",
-      "occurred_at": "2026-08-30T11:31:24.238637Z",
+      "occurred_at": "2026-08-30T12:07:31.267184Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -50,7 +50,7 @@
     {
       "event_type": "SESSION_OPENED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:24.842986Z",
+      "occurred_at": "2026-08-30T12:07:31.891212Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -60,7 +60,7 @@
     {
       "event_type": "CONSENT_ACCEPTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:24.976798Z",
+      "occurred_at": "2026-08-30T12:07:32.016493Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -76,7 +76,7 @@
     {
       "event_type": "VERIFICATION_STARTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:24.994566Z",
+      "occurred_at": "2026-08-30T12:07:32.031132Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -86,7 +86,7 @@
     {
       "event_type": "VERIFICATION_FAILED",
       "actor_type": "PROVIDER",
-      "occurred_at": "2026-08-30T11:31:25.082540Z",
+      "occurred_at": "2026-08-30T12:07:32.108350Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": "USER_CANCELLED",

@@ -1,6 +1,6 @@
 {
-  "session_id": "3f558fa8-0866-4d6b-806c-2f47aa3cf0d0",
-  "created_at": "2026-08-30T11:31:25.489695Z",
+  "session_id": "fbf1b8a4-582c-464d-8518-cbac61999855",
+  "created_at": "2026-08-30T12:07:32.474298Z",
   "merchant_name": "本人パスデモ株式会社",
   "store_name": "本人パスデモ渋谷店",
   "purpose": "結合テスト",
@@ -13,7 +13,7 @@
     "birth_date",
     "address"
   ],
-  "expires_at": "2026-08-30T11:31:26.490233Z",
+  "expires_at": "2026-08-30T12:07:33.474921Z",
   "completed_at": null,
   "consent": null,
   "verification": null,
@@ -23,7 +23,7 @@
     {
       "event_type": "SESSION_CREATED",
       "actor_type": "STORE",
-      "occurred_at": "2026-08-30T11:31:25.491050Z",
+      "occurred_at": "2026-08-30T12:07:32.476145Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -33,7 +33,7 @@
     {
       "event_type": "SESSION_EXPIRED",
       "actor_type": "SYSTEM",
-      "occurred_at": "2026-08-30T11:31:28.672916Z",
+      "occurred_at": "2026-08-30T12:07:35.637458Z",
       "provider": null,
       "required_condition": null,
       "result": null,

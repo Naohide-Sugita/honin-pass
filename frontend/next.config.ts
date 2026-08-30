@@ -9,6 +9,8 @@ const extraDevOrigins =
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: extraDevOrigins,
+  // Cloud Run 向けの軽量な単体サーバ出力（.next/standalone）
+  output: "standalone",
 };
 
 export default nextConfig;

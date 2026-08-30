@@ -1,23 +1,23 @@
 {
-  "session_id": "e975eb68-a111-4e98-835b-7c59e27b56cb",
-  "created_at": "2026-08-30T11:31:22.292146Z",
+  "session_id": "dbebeca0-ecae-4b8e-b751-9016925fd964",
+  "created_at": "2026-08-30T12:07:23.769568Z",
   "merchant_name": "本人パスデモ株式会社",
   "store_name": "本人パスデモ渋谷店",
   "purpose": "会員登録および本人確認",
   "status": "COMPLETED",
   "verification_status": "VERIFIED",
   "verification_method": "MOCK_JPKI_PF",
-  "member_id": "a0bcbc36-fe90-44ba-9d9a-00208d4ca6bd",
+  "member_id": "4e25a6d8-5c07-4333-adff-6f6b87ed2207",
   "required_attributes": [
     "name",
     "birth_date",
     "address"
   ],
-  "expires_at": "2026-08-30T11:41:22.293000Z",
-  "completed_at": "2026-08-30T11:31:23.253662Z",
+  "expires_at": "2026-08-30T12:17:23.770343Z",
+  "completed_at": "2026-08-30T12:07:28.989775Z",
   "consent": {
     "accepted": true,
-    "consented_at": "2026-08-30T11:31:23.051590Z",
+    "consented_at": "2026-08-30T12:07:28.762421Z",
     "purpose_snapshot": "会員登録および本人確認",
     "recipient_snapshot": "本人パスデモ株式会社",
     "attributes": [
@@ -30,7 +30,7 @@
     "provider": "mock_jpki_pf",
     "status": "VERIFIED",
     "subject_id": "mock_subject_001",
-    "verified_at": "2026-08-30T11:31:23.252510Z",
+    "verified_at": "2026-08-30T12:07:28.988055Z",
     "failure_reason_code": null,
     "verified_attribute_codes": [
       "address",
@@ -44,18 +44,18 @@
     "name"
   ],
   "member": {
-    "member_id": "a0bcbc36-fe90-44ba-9d9a-00208d4ca6bd",
+    "member_id": "4e25a6d8-5c07-4333-adff-6f6b87ed2207",
     "name": "山田 太郎",
     "birth_date": "1990-01-01",
     "address": "東京都渋谷区デモ1-2-3",
     "identity_verified": true,
-    "identity_verified_at": "2026-08-30T11:31:23.252510Z"
+    "identity_verified_at": "2026-08-30T12:07:28.988055Z"
   },
   "audit_logs": [
     {
       "event_type": "SESSION_CREATED",
       "actor_type": "STORE",
-      "occurred_at": "2026-08-30T11:31:22.294324Z",
+      "occurred_at": "2026-08-30T12:07:23.774502Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -65,7 +65,7 @@
     {
       "event_type": "SESSION_OPENED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:22.898232Z",
+      "occurred_at": "2026-08-30T12:07:28.534153Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -75,7 +75,7 @@
     {
       "event_type": "CONSENT_ACCEPTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:23.054308Z",
+      "occurred_at": "2026-08-30T12:07:28.765062Z",
       "provider": null,
       "required_condition": null,
       "result": null,
@@ -91,7 +91,7 @@
     {
       "event_type": "VERIFICATION_STARTED",
       "actor_type": "USER",
-      "occurred_at": "2026-08-30T11:31:23.069638Z",
+      "occurred_at": "2026-08-30T12:07:28.787298Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -101,7 +101,7 @@
     {
       "event_type": "VERIFICATION_SUCCEEDED",
       "actor_type": "PROVIDER",
-      "occurred_at": "2026-08-30T11:31:23.253794Z",
+      "occurred_at": "2026-08-30T12:07:28.989886Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -111,7 +111,7 @@
     {
       "event_type": "MEMBER_CREATED",
       "actor_type": "SYSTEM",
-      "occurred_at": "2026-08-30T11:31:23.263326Z",
+      "occurred_at": "2026-08-30T12:07:28.999062Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,
@@ -127,7 +127,7 @@
     {
       "event_type": "REGISTRATION_COMPLETED",
       "actor_type": "SYSTEM",
-      "occurred_at": "2026-08-30T11:31:23.263444Z",
+      "occurred_at": "2026-08-30T12:07:28.999116Z",
       "provider": "mock_jpki_pf",
       "required_condition": null,
       "result": null,

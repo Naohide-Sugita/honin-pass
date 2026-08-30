@@ -12,9 +12,9 @@ from app.models import Base
 # access to the values within the .ini file in use.
 config = context.config
 
-# 接続先はアプリと同じ DATABASE_URL を使う（alembic.ini には書かない）。
+# 接続先はアプリと同じ設定を使う（alembic.ini には書かない）。
 # configparser の補間を避けるため % はエスケープする。
-_db_url = get_settings().database_url.replace("%", "%%")
+_db_url = get_settings().sqlalchemy_url.replace("%", "%%")
 config.set_main_option("sqlalchemy.url", _db_url)
 
 # Interpret the config file for Python logging.
