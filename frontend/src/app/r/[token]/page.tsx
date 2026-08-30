@@ -5,14 +5,16 @@ import { useParams } from "next/navigation";
 import {
   API_BASE,
   ATTRIBUTE_LABELS,
+  DEMO_VERIFIED_ATTRIBUTES,
   type PublicSession,
 } from "@/lib/api";
 
-type Phase =
+type Step =
   | "loading"
-  | "ready"
-  | "submitting"
-  | "consented"
+  | "consent"
+  | "verify"
+  | "verified"
+  | "verify_failed"
   | "cancelled"
   | "error";
 
@@ -22,74 +24,120 @@ const ERROR_BY_STATUS: Record<number, string> = {
   410: "このQRは期限切れです。店舗で新しいQRを発行してください。",
 };
 
-export default function ConsentPage() {
-  const params = useParams<{ token: string }>();
-  const token = params.token;
+const base = (token: string) =>
+  `${API_BASE}/api/v1/public/registration-sessions/${token}`;
 
-  const [phase, setPhase] = useState<Phase>("loading");
+export default function RegistrationFlowPage() {
+  const { token } = useParams<{ token: string }>();
+
+  const [step, setStep] = useState<Step>("loading");
   const [session, setSession] = useState<PublicSession | null>(null);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const fail = useCallback((res?: Response) => {
+    setMessage(
+      (res && ERROR_BY_STATUS[res.status]) ?? "APIに接続できません。",
+    );
+    setStep("error");
+  }, []);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const res = await fetch(
-          `${API_BASE}/api/v1/public/registration-sessions/${token}`,
-        );
+        const res = await fetch(base(token));
         if (!active) return;
-        if (!res.ok) {
-          setMessage(ERROR_BY_STATUS[res.status] ?? "読み込みに失敗しました。");
-          setPhase("error");
-          return;
-        }
+        if (!res.ok) return fail(res);
         const data: PublicSession = await res.json();
         setSession(data);
-        if (data.status === "CONSENTED") setPhase("consented");
-        else if (data.status === "CANCELLED") setPhase("cancelled");
-        else setPhase("ready");
+        if (data.status === "CANCELLED") setStep("cancelled");
+        else if (data.status === "VERIFYING") setStep("verify");
+        else if (data.status === "VERIFIED") setStep("verified");
+        else if (data.status === "CONSENTED") setStep("verify");
+        else setStep("consent");
       } catch {
-        if (active) {
-          setMessage("APIに接続できません。");
-          setPhase("error");
-        }
+        if (active) fail();
       }
     })();
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, fail]);
 
-  const submit = useCallback(
+  const startVerification = useCallback(async () => {
+    const res = await fetch(`${base(token)}/verifications`, { method: "POST" });
+    if (!res.ok) {
+      fail(res);
+      return null;
+    }
+    const data = await res.json();
+    setVerificationId(data.verification_id);
+    return data.verification_id as string;
+  }, [token, fail]);
+
+  const onConsent = useCallback(
     async (accepted: boolean) => {
       if (!session) return;
-      setPhase("submitting");
+      setBusy(true);
       try {
+        const res = await fetch(`${base(token)}/consents`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accepted,
+            attributes: accepted ? session.required_attributes : [],
+          }),
+        });
+        if (!res.ok) return fail(res);
+        if (!accepted) {
+          setStep("cancelled");
+          return;
+        }
+        const vid = await startVerification();
+        if (vid) setStep("verify");
+      } catch {
+        fail();
+      } finally {
+        setBusy(false);
+      }
+    },
+    [session, token, fail, startVerification],
+  );
+
+  const completeVerification = useCallback(
+    async (success: boolean) => {
+      setBusy(true);
+      try {
+        let vid = verificationId;
+        if (!vid) vid = await startVerification();
+        if (!vid) return;
         const res = await fetch(
-          `${API_BASE}/api/v1/public/registration-sessions/${token}/consents`,
+          `${API_BASE}/api/v1/mock/pf/verifications/${vid}/complete`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              accepted,
-              attributes: accepted ? session.required_attributes : [],
-            }),
+            body: JSON.stringify(
+              success
+                ? {
+                    result: "SUCCESS",
+                    subject_id: "mock_subject_001",
+                    verified_attributes: DEMO_VERIFIED_ATTRIBUTES,
+                  }
+                : { result: "FAILED", reason_code: "USER_CANCELLED" },
+            ),
           },
         );
-        if (!res.ok) {
-          setMessage(
-            ERROR_BY_STATUS[res.status] ?? "送信に失敗しました。",
-          );
-          setPhase("error");
-          return;
-        }
-        setPhase(accepted ? "consented" : "cancelled");
+        if (!res.ok) return fail(res);
+        setStep(success ? "verified" : "verify_failed");
       } catch {
-        setMessage("APIに接続できません。");
-        setPhase("error");
+        fail();
+      } finally {
+        setBusy(false);
       }
     },
-    [session, token],
+    [verificationId, startVerification, fail],
   );
 
   return (
@@ -97,26 +145,13 @@ export default function ConsentPage() {
       <div style={styles.card}>
         <p style={styles.brand}>本人パス</p>
 
-        {phase === "loading" && <p>読み込み中…</p>}
-
-        {phase === "error" && <p style={styles.error}>{message}</p>}
-
-        {phase === "cancelled" && (
-          <p>情報提供はキャンセルされました。このまま画面を閉じてください。</p>
+        {step === "loading" && <p>読み込み中…</p>}
+        {step === "error" && <p style={styles.error}>{message}</p>}
+        {step === "cancelled" && (
+          <p>情報提供はキャンセルされました。画面を閉じてください。</p>
         )}
 
-        {phase === "consented" && (
-          <>
-            <h1 style={styles.h1}>同意が完了しました</h1>
-            <p>
-              続いて公的IDによる本人確認へ進みます。
-              <br />
-              （本人確認画面は未実装：この先の工程で作成します）
-            </p>
-          </>
-        )}
-
-        {(phase === "ready" || phase === "submitting") && session && (
+        {step === "consent" && session && (
           <>
             <h1 style={styles.h1}>
               {session.merchant_name} へ、以下の情報を提供します
@@ -130,28 +165,51 @@ export default function ConsentPage() {
               <dd style={styles.dd}>
                 <ul style={styles.ul}>
                   {session.required_attributes.map((code) => (
-                    <li key={code}>
-                      ✓ {ATTRIBUTE_LABELS[code] ?? code}
-                    </li>
+                    <li key={code}>✓ {ATTRIBUTE_LABELS[code] ?? code}</li>
                   ))}
                 </ul>
               </dd>
             </dl>
-
-            <button
-              style={styles.primary}
-              disabled={phase === "submitting"}
-              onClick={() => submit(true)}
-            >
+            <button style={styles.primary} disabled={busy} onClick={() => onConsent(true)}>
               同意して本人確認へ進む
             </button>
-            <button
-              style={styles.secondary}
-              disabled={phase === "submitting"}
-              onClick={() => submit(false)}
-            >
+            <button style={styles.secondary} disabled={busy} onClick={() => onConsent(false)}>
               キャンセル
             </button>
+          </>
+        )}
+
+        {step === "verify" && (
+          <>
+            <h1 style={styles.h1}>公的IDによる本人確認（デモ）</h1>
+            <p>
+              この画面では、JPKI / PF事業者から本人確認済みの情報が返却される処理を
+              疑似的に再現します。
+            </p>
+            <button style={styles.primary} disabled={busy} onClick={() => completeVerification(true)}>
+              本人確認を成功させる
+            </button>
+            <button style={styles.secondary} disabled={busy} onClick={() => completeVerification(false)}>
+              本人確認を失敗させる
+            </button>
+          </>
+        )}
+
+        {step === "verified" && (
+          <>
+            <h1 style={styles.h1}>本人確認が完了しました</h1>
+            <p>
+              検証済みの情報が {session?.merchant_name ?? "企業"} へ連携されます。
+              <br />
+              （会員登録・完了画面はこの先の工程で作成します）
+            </p>
+          </>
+        )}
+
+        {step === "verify_failed" && (
+          <>
+            <h1 style={styles.h1}>本人確認に失敗しました</h1>
+            <p>会員登録は行われません。店舗にお問い合わせください。</p>
           </>
         )}
       </div>
