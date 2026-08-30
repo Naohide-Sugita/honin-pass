@@ -51,6 +51,19 @@ def test_admin_requires_key(client):
     )
 
 
+def test_admin_read_open_in_demo(client, monkeypatch):
+    """APP_ENV=demo では参照 API をキー無しで開く（合成データのみの公開デモ）。"""
+    monkeypatch.setenv("APP_ENV", "demo")
+    res = client.get("/api/v1/admin/registration-sessions")
+    assert res.status_code == 200
+    assert res.json() == []
+
+
+def test_admin_still_requires_key_in_production(client, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    assert client.get("/api/v1/admin/registration-sessions").status_code == 401
+
+
 def test_admin_list_and_detail(client, demo_store, admin_headers):
     session_id = _run_flow(
         client,

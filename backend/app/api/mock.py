@@ -1,6 +1,7 @@
 """デモ専用：Mock PF による本人確認の完了、デモデータの投入 / 全消去。
 
-`APP_ENV` が production 以外（local / demo）でのみ有効。production では 404。
+seed と complete は `APP_ENV` が production 以外（local / demo）で有効。production では 404。
+reset（破壊的な全消去）は `APP_ENV=local` のときだけ有効。demo / production では 404。
 """
 
 import uuid
@@ -37,6 +38,12 @@ def _guard_mock_enabled() -> None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
 
+def _guard_local_only() -> None:
+    """ローカル開発でのみ許可。demo / production では 404。"""
+    if not get_settings().is_local:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+
 @router.post("/seed")
 def seed_demo_data(db: Session = Depends(get_db)) -> dict:
     """デモ用 merchant / store を用意して ID を返す（結合テストの起点。production では無効）。"""
@@ -48,9 +55,10 @@ def seed_demo_data(db: Session = Depends(get_db)) -> dict:
 def reset_demo_data(db: Session = Depends(get_db)) -> dict:
     """セッション・同意・本人確認・会員・監査ログを全消去する（店舗マスタは残す）。
 
-    破壊的操作なので管理キー必須。production では無効。
+    破壊的操作なので管理キー必須。さらに `APP_ENV=local` のときだけ有効で、
+    デプロイ環境（demo / production）では 404。
     """
-    _guard_mock_enabled()
+    _guard_local_only()
     db.execute(text(f"TRUNCATE {', '.join(_FLOW_TABLES)} CASCADE"))
     db.commit()
     return {"cleared": list(_FLOW_TABLES)}

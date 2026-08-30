@@ -11,7 +11,9 @@ import os
 from collections.abc import Iterator
 
 # app.main を import する前に、テスト用の設定値を環境変数で固定する。
+# 環境変数は backend/.env より優先されるので、開発者の .env に依存しない。
 os.environ["ADMIN_API_KEY"] = "test-admin-key"
+os.environ["APP_ENV"] = "local"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,6 +22,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
+from app.core.config import get_settings
 from app.main import app
 from app.models import Base
 
@@ -42,6 +45,17 @@ def _ensure_test_database() -> None:
         if not exists:
             conn.execute(text(f'CREATE DATABASE "{url.database}"'))
     admin_engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_settings() -> Iterator[None]:
+    """設定の lru_cache をテストごとにクリアする。
+
+    `monkeypatch.setenv("APP_ENV", ...)` で環境別の分岐を検証できるようにする。
+    """
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 @pytest.fixture(scope="session")

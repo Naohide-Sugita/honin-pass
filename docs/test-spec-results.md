@@ -6,7 +6,7 @@
 
 | 層 | 目的 | ツール | 対象 | 件数 | 実行方法 |
 |---|---|---|---|---|---|
-| 単体テスト | 関数・API 単位の正常系 / 異常系 | pytest | `backend/app/` の services / api | 41 | `cd backend; .\.venv\Scripts\python.exe -m pytest`（要: `docker compose` の postgres 起動） |
+| 単体テスト | 関数・API 単位の正常系 / 異常系 | pytest | `backend/app/` の services / api | 47 | `cd backend; .\.venv\Scripts\python.exe -m pytest`（要: `docker compose` の postgres 起動） |
 | 結合テスト | 画面から DB・監査ログまでの通し | Playwright | フロント + API + PostgreSQL | 5（`T-01`〜`T-05`） | `cd e2e; npx playwright test`（要: `docker compose up`） |
 
 - 単体テストは `honin_pass_test` データベースを自動作成し、テストごとにトランザクションを rollback する（データを残さない）。
@@ -21,7 +21,7 @@
 | `tests/test_consent.py` | 同意保存と snapshot / 不同意で `CANCELLED`（個人情報なし）/ 要求外属性の拒否 / 部分同意の許可 / 二重同意 409 / 期限切れ 410 |
 | `tests/test_verification.py` | 本人確認開始（`CONSENTED` 必須）/ Mock 成功・失敗 / callback 二重送信の冪等性 / provider-callback 経由 |
 | `tests/test_registration.py` | 属性フィルタリング（PF ∩ 同意 ∩ 要求）/ 最小開示（同意外の住所を保存しない）/ 年齢確認モード PASS・FAIL / birth_date 欠落で登録失敗 / 不正日付で rollback / 冪等（会員を重複作成しない）/ 完了後の公開取得で結果を返す |
-| `tests/test_admin.py` | 管理 API はキー必須（401）/ 一覧・詳細 / 会員一覧 / 監査ログの絞り込み / 年齢確認セッションで生年月日を返さない |
+| `tests/test_admin.py` | 管理 API はキー必須（401）/ 公開デモ（`APP_ENV=demo`）はキー無しで参照可・`production` はキー必須 / 一覧・詳細 / 会員一覧 / 監査ログの絞り込み / 年齢確認セッションで生年月日を返さない / デモデータ reset はキー必須かつ `local` 限定 |
 
 ---
 
@@ -86,7 +86,7 @@
 
 | 区分 | 件数 | 結果 |
 |---|---|---|
-| 単体テスト（pytest） | 41 | 全 `pass` |
+| 単体テスト（pytest） | 47 | 全 `pass` |
 | 結合テスト（Playwright, `T-01`〜`T-05`） | 5 | 全 `OK` |
 
 - MVP の受入基準のうち「同意した属性だけが企業会員 DB へ登録される」「PF 失敗時に会員登録されない」「QR 期限切れを再利用できない」「同一 callback を複数回でも会員が重複しない」「session 単位で監査ログを追跡できる」を、結合テストと証跡で確認した。

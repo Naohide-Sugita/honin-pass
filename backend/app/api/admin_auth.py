@@ -19,3 +19,15 @@ def require_admin(x_admin_key: str | None = Header(default=None)) -> None:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="admin key required",
         )
+
+
+def require_admin_read(x_admin_key: str | None = Header(default=None)) -> None:
+    """管理 API（参照）の認可。
+
+    公開デモ（`APP_ENV=demo`）では扱うデータがすべて合成データのため、
+    ポートフォリオ閲覧者がキー無しで見られるようにする。
+    ローカル開発・本番（`local` / `production`）は X-Admin-Key 必須。
+    """
+    if get_settings().app_env == "demo":
+        return
+    require_admin(x_admin_key)

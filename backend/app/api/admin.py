@@ -1,11 +1,15 @@
-"""店舗・企業向け管理 API（参照のみ）。認証必須（X-Admin-Key）。"""
+"""店舗・企業向け管理 API（参照のみ）。
+
+`local` / `production` は X-Admin-Key 必須。公開デモ（`APP_ENV=demo`）は
+合成データのみのため、閲覧者がキー無しで参照できる（`require_admin_read`）。
+"""
 
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.admin_auth import require_admin
+from app.api.admin_auth import require_admin_read
 from app.api.deps import get_db
 from app.schemas.admin import (
     AuditLogItem,
@@ -19,7 +23,7 @@ from app.services.errors import SessionNotFound
 router = APIRouter(
     prefix="/api/v1/admin",
     tags=["admin"],
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_admin_read)],
 )
 
 

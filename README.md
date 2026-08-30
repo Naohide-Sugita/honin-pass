@@ -7,18 +7,33 @@
 
 プロダクト価値：**持たない／書かない／変更しない／見せすぎない**。
 
+## プレゼン資料
+
+サービスの狙いを 3 ページにまとめたピッチ資料。
+
+**▶ [スライドで見る](https://naohide-sugita.github.io/honin-pass/pitch/)**（横送り・矢印キー / スワイプ対応。GitHub Pages）
+
+[![本人パス ピッチ資料（1 ページ目）](pitch/slide-1.png)](https://naohide-sugita.github.io/honin-pass/pitch/)
+
+- PDF（オフライン用）: [`pitch/honin-pass-pitch.pdf`](pitch/honin-pass-pitch.pdf)（3 ページ・16:9）
+- 各ページ画像: [1 ページ目](pitch/slide-1.png)／[2 ページ目](pitch/slide-2.png)／[3 ページ目](pitch/slide-3.png)
+
+構成：1) 利用者の困りごと　2) 企業の困りごと　3) 本人パスと、バックエンドのデータの流れ（マイナンバーカードの公的個人認証〈発行・失効管理は J-LIS〉 → JPKI の署名検証者〈プラットフォーム事業者〉 → 本人パス〈本人の同意で最小化〉 → 店舗・企業の会員 DB）。3 ページ目にデモへの QR も掲載。
+
 ### 動作デモ（GCP Cloud Run + Neon）
 
 | | URL |
 |---|---|
 | デモトップ | https://honin-pass-web-676633393289.asia-northeast1.run.app |
 | カラオケ店の会員登録シナリオ | https://honin-pass-web-676633393289.asia-northeast1.run.app/demo/karaoke |
-| 管理画面 | `<デモトップ>/admin`（キーは運用者が設定） |
+| 管理画面（閲覧のみ・キー不要） | https://honin-pass-web-676633393289.asia-northeast1.run.app/admin/sessions |
 | API（OpenAPI ドキュメント） | https://honin-pass-api-676633393289.asia-northeast1.run.app/docs |
 
 **カラオケ店シナリオ**：架空の「カラオケ ミライ」会員登録ページ →「本人確認を実施」→ 本人パスの同意・本人確認（提供先として「カラオケ ミライ」を表示）→ 完了すると自動でカラオケ店のマイページへ戻り、登録された会員情報（氏名・生年月日・住所・本人確認済み）が表示される。
 
-`APP_ENV=demo` のため Mock PF が有効。デモデータは `/admin` の「デモデータをリセット」で初期化できる。
+`APP_ENV=demo` のため Mock PF（本人確認の擬似完了）が有効。
+
+> **管理画面について**：公開デモ（`APP_ENV=demo`）は、扱うデータがすべて**合成（架空）データ**（例：山田 太郎）で参照専用のため、**管理キーなし**で登録セッション・会員・監査ログを閲覧できる。ローカル・本番（`local` / `production`）は `X-Admin-Key` 必須で、実運用では **OIDC（社内 IdP）認証**へ差し替える前提。
 
 ---
 
@@ -123,7 +138,7 @@ flowchart TD
 
 > 店頭 QR から入り、ユーザーが情報提供に同意すると、JPKI/PF から検証済み情報が返った想定で店舗 DB に登録され、本人確認履歴（監査ログ）まで残る。
 
-**達成状況（2026-08-30 時点）**：会員登録フロー・年齢確認フローともに、ユーザー画面から DB・監査ログ・管理画面まで通しで動作。単体テスト 41 件・結合テスト 5 件（`T-01`〜`T-05`）がすべて成功。詳細は [`docs/test-spec-results.md`](docs/test-spec-results.md)。
+**達成状況（2026-08-30 時点）**：会員登録フロー・年齢確認フローともに、ユーザー画面から DB・監査ログ・管理画面まで通しで動作。単体テスト 47 件・結合テスト 5 件（`T-01`〜`T-05`）がすべて成功。詳細は [`docs/test-spec-results.md`](docs/test-spec-results.md)。
 
 ---
 
