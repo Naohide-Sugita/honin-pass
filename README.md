@@ -11,10 +11,14 @@
 
 | | URL |
 |---|---|
-| ユーザー画面 / 管理画面 | https://honin-pass-web-676633393289.asia-northeast1.run.app |
+| デモトップ | https://honin-pass-web-676633393289.asia-northeast1.run.app |
+| カラオケ店の会員登録シナリオ | https://honin-pass-web-676633393289.asia-northeast1.run.app/demo/karaoke |
+| 管理画面 | `<デモトップ>/admin`（キーは運用者が設定） |
 | API（OpenAPI ドキュメント） | https://honin-pass-api-676633393289.asia-northeast1.run.app/docs |
 
-デモの試し方は本書末尾「デプロイ」節の「6. 確認」を参照（`APP_ENV=demo` のため Mock PF が有効）。
+**カラオケ店シナリオ**：架空の「カラオケ ミライ」会員登録ページ →「本人確認を実施」→ 本人パスの同意・本人確認（提供先として「カラオケ ミライ」を表示）→ 完了すると自動でカラオケ店のマイページへ戻り、登録された会員情報（氏名・生年月日・住所・本人確認済み）が表示される。
+
+`APP_ENV=demo` のため Mock PF が有効。デモデータは `/admin` の「デモデータをリセット」で初期化できる。
 
 ---
 
