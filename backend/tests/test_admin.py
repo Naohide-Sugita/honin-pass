@@ -147,3 +147,31 @@ def test_admin_session_not_found(client, admin_headers):
         f"/api/v1/admin/registration-sessions/{uuid.uuid4()}", headers=admin_headers
     )
     assert res.status_code == 404
+
+
+def test_reset_requires_key(client):
+    assert client.post("/api/v1/mock/reset").status_code == 401
+
+
+def test_reset_clears_flow_data(client, demo_store, admin_headers):
+    _run_flow(
+        client,
+        demo_store.id,
+        required=["name"],
+        verified_attributes={"name": "山田 太郎"},
+    )
+    assert client.get(
+        "/api/v1/admin/registration-sessions", headers=admin_headers
+    ).json()
+    assert client.get("/api/v1/admin/members", headers=admin_headers).json()
+
+    res = client.post("/api/v1/mock/reset", headers=admin_headers)
+    assert res.status_code == 200
+
+    assert client.get(
+        "/api/v1/admin/registration-sessions", headers=admin_headers
+    ).json() == []
+    assert client.get("/api/v1/admin/members", headers=admin_headers).json() == []
+    assert (
+        client.get("/api/v1/admin/audit-logs", headers=admin_headers).json() == []
+    )

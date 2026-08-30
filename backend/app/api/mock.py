@@ -1,13 +1,15 @@
-"""デモ専用：Mock PF による本人確認の完了。
+"""デモ専用：Mock PF による本人確認の完了、デモデータの投入 / 全消去。
 
-開発環境（APP_ENV=local）でのみ有効。本番ビルドでは 404。
+`APP_ENV` が production 以外（local / demo）でのみ有効。production では 404。
 """
 
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.admin_auth import require_admin
 from app.api.deps import get_db
 from app.core.config import get_settings
 from app.providers import get_provider
@@ -17,6 +19,17 @@ from app.services import verification_service
 from app.services.errors import VerificationNotFound
 
 router = APIRouter(prefix="/api/v1/mock", tags=["mock"])
+
+# フローで生成されるテーブル（店舗マスタ merchants / stores は残す）
+_FLOW_TABLES = (
+    "audit_logs",
+    "verified_attributes",
+    "identity_verifications",
+    "consent_attributes",
+    "consents",
+    "members",
+    "registration_sessions",
+)
 
 
 def _guard_mock_enabled() -> None:
@@ -29,6 +42,18 @@ def seed_demo_data(db: Session = Depends(get_db)) -> dict:
     """デモ用 merchant / store を用意して ID を返す（結合テストの起点。production では無効）。"""
     _guard_mock_enabled()
     return run_seed(db)
+
+
+@router.post("/reset", dependencies=[Depends(require_admin)])
+def reset_demo_data(db: Session = Depends(get_db)) -> dict:
+    """セッション・同意・本人確認・会員・監査ログを全消去する（店舗マスタは残す）。
+
+    破壊的操作なので管理キー必須。production では無効。
+    """
+    _guard_mock_enabled()
+    db.execute(text(f"TRUNCATE {', '.join(_FLOW_TABLES)} CASCADE"))
+    db.commit()
+    return {"cleared": list(_FLOW_TABLES)}
 
 
 @router.post(
