@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog, RegistrationSession, Store
+from app.models import AuditLog, Member, RegistrationSession, Store
 from app.models.enums import (
     ActorType,
     AttributeCode,
@@ -16,7 +16,12 @@ from app.models.enums import (
 )
 from app.schemas.session import RegistrationSessionCreate
 from app.services.audit import record_event
-from app.services.errors import SessionExpired, SessionNotFound, StoreNotFound
+from app.services.errors import (
+    SessionConflict,
+    SessionExpired,
+    SessionNotFound,
+    StoreNotFound,
+)
 
 _RESULT_STATUSES = {
     SessionStatus.COMPLETED,
@@ -131,6 +136,17 @@ def get_session_by_id(db: Session, session_id: object) -> RegistrationSession:
     if session is None:
         raise SessionNotFound(session_id)
     return session
+
+
+def get_public_member(db: Session, public_token: str) -> Member:
+    """完了済みセッションで作られた会員データを返す（企業のマイページ表示用）。"""
+    session = load_by_token(db, public_token)
+    if (
+        SessionStatus(session.status) is not SessionStatus.COMPLETED
+        or session.member is None
+    ):
+        raise SessionConflict("member is not available for this session")
+    return session.member
 
 
 def public_result(db: Session, session: RegistrationSession) -> dict | None:

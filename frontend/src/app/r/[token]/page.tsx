@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   API_BASE,
   ATTRIBUTE_LABELS,
@@ -12,7 +12,21 @@ import {
   type PublicSession,
 } from "@/lib/api";
 
-type Step = "loading" | "consent" | "verify" | "done" | "cancelled" | "error";
+type Step =
+  | "loading"
+  | "consent"
+  | "verify"
+  | "done"
+  | "cancelled"
+  | "error"
+  | "redirecting";
+
+// 企業サイトから来た場合、完了後の戻り先（?next=/demo/karaoke/mypage 等）
+const nextParam = (): string | null => {
+  if (typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("next");
+  return v && v.startsWith("/") ? v : null;
+};
 
 const ERROR_BY_STATUS: Record<number, string> = {
   404: "このQRのセッションが見つかりません。",
@@ -28,6 +42,7 @@ const fmt = (iso: string | null) =>
 
 export default function RegistrationFlowPage() {
   const { token } = useParams<{ token: string }>();
+  const router = useRouter();
 
   const [step, setStep] = useState<Step>("loading");
   const [session, setSession] = useState<PublicSession | null>(null);
@@ -51,17 +66,27 @@ export default function RegistrationFlowPage() {
     return data;
   }, [token, fail]);
 
-  const routeByStatus = useCallback((data: PublicSession) => {
-    if (
-      ["COMPLETED", "REGISTRATION_FAILED", "VERIFICATION_FAILED"].includes(
-        data.status,
-      )
-    )
-      setStep("done");
-    else if (data.status === "CANCELLED") setStep("cancelled");
-    else if (["CONSENTED", "VERIFYING"].includes(data.status)) setStep("verify");
-    else setStep("consent");
-  }, []);
+  const routeByStatus = useCallback(
+    (data: PublicSession) => {
+      if (data.status === "COMPLETED") {
+        const next = nextParam();
+        if (next && data.result?.mode === "member_registration") {
+          setStep("redirecting");
+          router.replace(`${next}/${token}`);
+          return;
+        }
+        setStep("done");
+        return;
+      }
+      if (["REGISTRATION_FAILED", "VERIFICATION_FAILED"].includes(data.status))
+        setStep("done");
+      else if (data.status === "CANCELLED") setStep("cancelled");
+      else if (["CONSENTED", "VERIFYING"].includes(data.status))
+        setStep("verify");
+      else setStep("consent");
+    },
+    [router, token],
+  );
 
   useEffect(() => {
     let active = true;
@@ -156,6 +181,9 @@ export default function RegistrationFlowPage() {
         <p style={styles.brand}>本人パス</p>
 
         {step === "loading" && <p>読み込み中…</p>}
+        {step === "redirecting" && (
+          <p>本人確認が完了しました。会員登録へ戻ります…</p>
+        )}
         {step === "error" && <p style={styles.error}>{message}</p>}
         {step === "cancelled" && (
           <p>情報提供はキャンセルされました。画面を閉じてください。</p>

@@ -222,3 +222,40 @@ def test_public_get_after_completion_returns_result(client, demo_store):
     assert sorted(body["result"]["provided_attributes"]) == ["birth_date", "name"]
     assert body["result"]["verification_method"] == "MOCK_JPKI_PF"
     assert body["result"]["failed"] is False
+
+
+def test_public_member_available_after_completion(client, demo_store):
+    token, vid = _flow(
+        client, demo_store.id, required=["name", "birth_date", "address"]
+    )
+    # 完了前は 409
+    assert (
+        client.get(f"/api/v1/public/registration-sessions/{token}/member").status_code
+        == 409
+    )
+
+    _complete(
+        client,
+        vid,
+        {
+            "name": "山田 太郎",
+            "birth_date": "1990-01-01",
+            "address": "東京都渋谷区デモ1-2-3",
+        },
+    )
+    res = client.get(f"/api/v1/public/registration-sessions/{token}/member")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["name"] == "山田 太郎"
+    assert body["birth_date"] == "1990-01-01"
+    assert body["identity_verified"] is True
+    assert body["merchant_name"] == "テスト企業"
+
+
+def test_public_member_not_available_in_age_mode(client, demo_store):
+    token, vid = _flow(client, demo_store.id, required=["age_over_20"])
+    _complete(client, vid, {"birth_date": "1990-01-01"})
+    assert (
+        client.get(f"/api/v1/public/registration-sessions/{token}/member").status_code
+        == 409
+    )

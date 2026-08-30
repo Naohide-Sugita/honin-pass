@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
 from app.schemas.consent import ConsentCreate, ConsentResult
-from app.schemas.session import PublicSession
+from app.schemas.session import PublicMember, PublicSession
 from app.schemas.verification import VerificationStarted
 from app.services import consent_service, session_service, verification_service
 from app.services.errors import (
@@ -116,4 +116,34 @@ def start_verification(
         verification_id=verification.id,
         provider=verification.provider,
         status=verification.status,
+    )
+
+
+@router.get(
+    "/registration-sessions/{public_token}/member",
+    response_model=PublicMember,
+)
+def get_public_member(
+    public_token: str,
+    db: Session = Depends(get_db),
+) -> PublicMember:
+    try:
+        member = session_service.get_public_member(db, public_token)
+    except SessionNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="session not found"
+        ) from exc
+    except SessionConflict as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
+
+    return PublicMember(
+        member_id=member.id,
+        merchant_name=member.source_session.store.merchant.name,
+        name=member.name,
+        birth_date=member.birth_date,
+        address=member.address,
+        identity_verified=member.identity_verified,
+        registered_at=member.created_at,
     )

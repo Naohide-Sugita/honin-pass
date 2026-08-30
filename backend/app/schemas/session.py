@@ -1,7 +1,7 @@
 """登録セッション関連の入出力スキーマ。"""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -55,3 +55,19 @@ class PublicSession(BaseModel):
     status: str
     expires_at: datetime
     result: PublicSessionResult | None = None
+
+
+class PublicMember(BaseModel):
+    """会員登録の結果、企業側に登録された会員データ。
+
+    企業が自社の会員 DB に受け取った値を、自社のマイページ等で表示する想定。
+    セッションが COMPLETED で会員が作られている場合のみ返す。
+    """
+
+    member_id: uuid.UUID
+    merchant_name: str
+    name: str | None = None
+    birth_date: date | None = None
+    address: str | None = None
+    identity_verified: bool
+    registered_at: datetime

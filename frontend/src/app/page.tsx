@@ -63,22 +63,29 @@ export default function Home() {
         <div style={s.section}>
           <h2 style={s.h2}>デモを試す</h2>
           <p style={s.note}>
-            本来は店頭の QR から入りますが、ここではその場でセッションを作って
-            登録フローを体験できます。
+            架空のカラオケ店「カラオケ ミライ」の会員登録を、QR
+            から入ったように体験できます（会員登録 → 本人確認 → マイページ）。
+          </p>
+          <Link href="/demo/karaoke" style={{ ...s.primary, display: "block", textAlign: "center", textDecoration: "none" }}>
+            カラオケ会員登録デモ →
+          </Link>
+
+          <p style={{ ...s.note, marginTop: 20 }}>
+            本人パス単体のフローだけ見たい場合：
           </p>
           <button
-            style={s.primary}
+            style={s.secondary}
             disabled={busy !== null}
             onClick={() => startDemo("member")}
           >
-            {busy === "member" ? "準備中…" : "会員登録デモ（氏名・生年月日・住所）"}
+            {busy === "member" ? "準備中…" : "会員登録フロー（氏名・生年月日・住所）"}
           </button>
           <button
             style={s.secondary}
             disabled={busy !== null}
             onClick={() => startDemo("age")}
           >
-            {busy === "age" ? "準備中…" : "年齢確認デモ（20歳以上かどうかだけ）"}
+            {busy === "age" ? "準備中…" : "年齢確認フロー（20歳以上かどうかだけ）"}
           </button>
           {error && <p style={s.error}>{error}</p>}
         </div>
