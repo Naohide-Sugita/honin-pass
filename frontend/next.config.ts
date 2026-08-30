@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
+// LAN の IP など localhost 以外から dev サーバへアクセスすると、Next が
+// /_next/* の取得を 403 で弾く。許可するオリジンを環境変数で渡す（compose の LAN_HOST）。
+const extraDevOrigins =
+  process.env.ALLOWED_DEV_ORIGINS?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean) ?? [];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: extraDevOrigins,
 };
 
 export default nextConfig;

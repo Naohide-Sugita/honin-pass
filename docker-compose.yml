@@ -44,6 +44,8 @@ services:
     environment:
       # ブラウザ（PC / スマホ）から叩くのでホスト側のポートを指す
       NEXT_PUBLIC_API_BASE_URL: "http://${LAN_HOST:-localhost}:8000"
+      # localhost 以外（LAN IP）から dev サーバへアクセスするのを許可する
+      ALLOWED_DEV_ORIGINS: "${LAN_HOST:-localhost}"
       # Windows のバインドマウントでは inotify が効かないのでポーリングで監視する
       WATCHPACK_POLLING: "true"
     ports:
