@@ -32,6 +32,11 @@ if settings.enable_mock_pf:
 
 
 @app.get("/healthz", tags=["health"])
+@app.get("/api/v1/healthz", tags=["health"])
 def healthz() -> dict[str, str]:
-    """稼働確認用。DB や外部依存は見ない、プロセスが応答するかだけを返す。"""
+    """稼働確認用。DB や外部依存は見ない、プロセスが応答するかだけを返す。
+
+    Cloud Run は `/healthz` を基盤側で横取りするため、公開環境では
+    `/api/v1/healthz` を使う。
+    """
     return {"status": "ok", "env": settings.app_env}

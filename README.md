@@ -7,6 +7,15 @@
 
 プロダクト価値：**持たない／書かない／変更しない／見せすぎない**。
 
+### 動作デモ（GCP Cloud Run + Neon）
+
+| | URL |
+|---|---|
+| ユーザー画面 / 管理画面 | https://honin-pass-web-676633393289.asia-northeast1.run.app |
+| API（OpenAPI ドキュメント） | https://honin-pass-api-676633393289.asia-northeast1.run.app/docs |
+
+デモの試し方は本書末尾「デプロイ」節の「6. 確認」を参照（`APP_ENV=demo` のため Mock PF が有効）。
+
 ---
 
 ## 想定シナリオ
@@ -228,8 +237,10 @@ curl -X POST <API の Service URL>/api/v1/mock/seed   # デモ店舗を投入（
 ```
 
 - フロント：`<フロントの Service URL>` をスマホで開く
-- API ドキュメント：`<API の Service URL>/docs`
+- API ドキュメント：`<API の Service URL>/docs`、稼働確認：`<API の Service URL>/api/v1/healthz`
 - 管理画面：`<フロントの Service URL>/admin`（管理キーは手順 3 で設定した `ADMIN_API_KEY`）
+
+> Cloud Run は `/healthz` を基盤側で予約しているため、公開環境では `/api/v1/healthz` を使う。
 
 ### 補足
 
