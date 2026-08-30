@@ -55,4 +55,15 @@ class AuditEventType(StrEnum):
     VERIFICATION_FAILED = "VERIFICATION_FAILED"
     MEMBER_CREATED = "MEMBER_CREATED"
     REGISTRATION_COMPLETED = "REGISTRATION_COMPLETED"
+    REGISTRATION_FAILED = "REGISTRATION_FAILED"
     SESSION_EXPIRED = "SESSION_EXPIRED"
+
+
+class RegistrationMode(StrEnum):
+    MEMBER_REGISTRATION = "member_registration"
+    AGE_VERIFICATION = "age_verification"
+
+
+class AgeCheckResult(StrEnum):
+    PASS = "PASS"
+    FAIL = "FAIL"

@@ -49,6 +49,7 @@ def get_public_registration_session(
         required_attributes=list(session.required_attributes),
         status=session.status,
         expires_at=session.expires_at,
+        result=session_service.public_result(db, session),
     )
 
 

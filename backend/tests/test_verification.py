@@ -111,7 +111,8 @@ def test_mock_complete_success_sets_verified(client, demo_store, db):
     )
     assert res.status_code == 200, res.text
     assert res.json()["status"] == VerificationStatus.VERIFIED
-    assert res.json()["session_status"] == SessionStatus.VERIFIED
+    # 検証成功はそのまま会員登録まで進み、セッションは COMPLETED になる（1 トランザクション）
+    assert res.json()["session_status"] == SessionStatus.COMPLETED
 
     session_id = uuid.UUID(created["session_id"])
     ver = db.scalar(
@@ -128,6 +129,8 @@ def test_mock_complete_success_sets_verified(client, demo_store, db):
     ).all()
     assert {a.attribute_code for a in attrs} == {"name", "birth_date", "address"}
     assert _count_events(db, session_id, AuditEventType.VERIFICATION_SUCCEEDED) == 1
+    assert _count_events(db, session_id, AuditEventType.MEMBER_CREATED) == 1
+    assert _count_events(db, session_id, AuditEventType.REGISTRATION_COMPLETED) == 1
 
 
 def test_mock_complete_failure_sets_failed(client, demo_store, db):

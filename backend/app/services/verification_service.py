@@ -5,12 +5,10 @@
   （同じ結果を複数回受けても状態が変わらないよう冪等にする）
 """
 
-from datetime import UTC, datetime
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import IdentityVerification, RegistrationSession, VerifiedAttribute
+from app.models import IdentityVerification, RegistrationSession
 from app.models.enums import (
     ActorType,
     AuditEventType,
@@ -18,7 +16,7 @@ from app.models.enums import (
     VerificationStatus,
 )
 from app.providers import VerificationResult, get_provider
-from app.services import session_service
+from app.services import registration_service, session_service
 from app.services.audit import record_event
 from app.services.errors import SessionConflict, VerificationNotFound
 
@@ -96,43 +94,25 @@ def apply_provider_result(
     if VerificationStatus(verification.status) in _TERMINAL_VERIFICATION:
         return verification
 
-    session: RegistrationSession = verification.session
-    now = datetime.now(UTC)
-
     if result.status == "VERIFIED":
-        verification.status = VerificationStatus.VERIFIED
-        verification.subject_id = result.subject_id
-        verification.verified_at = result.verified_at or now
-        for code, value in result.verified_attributes.items():
-            db.add(
-                VerifiedAttribute(
-                    verification_id=verification.id,
-                    attribute_code=code,
-                    attribute_value=value,
-                    verified_at=verification.verified_at,
-                )
-            )
-        session.status = SessionStatus.VERIFIED
-        record_event(
-            db,
-            session_id=session.id,
-            event_type=AuditEventType.VERIFICATION_SUCCEEDED,
-            actor_type=ActorType.PROVIDER,
-            provider=result.provider,
-        )
-    else:
-        verification.status = VerificationStatus.FAILED
-        verification.failure_reason_code = result.failure_reason_code
-        session.status = SessionStatus.VERIFICATION_FAILED
-        record_event(
-            db,
-            session_id=session.id,
-            event_type=AuditEventType.VERIFICATION_FAILED,
-            actor_type=ActorType.PROVIDER,
-            provider=result.provider,
-            result=result.failure_reason_code,
-        )
+        # 検証成功 → 会員登録 / 年齢判定まで 1 トランザクションで確定
+        registration_service.complete_registration(db, verification, result)
+        db.refresh(verification)
+        return verification
 
+    # 検証失敗
+    session: RegistrationSession = verification.session
+    verification.status = VerificationStatus.FAILED
+    verification.failure_reason_code = result.failure_reason_code
+    session.status = SessionStatus.VERIFICATION_FAILED
+    record_event(
+        db,
+        session_id=session.id,
+        event_type=AuditEventType.VERIFICATION_FAILED,
+        actor_type=ActorType.PROVIDER,
+        provider=result.provider,
+        result=result.failure_reason_code,
+    )
     db.commit()
     db.refresh(verification)
     return verification

@@ -6,11 +6,23 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import RegistrationSession, Store
-from app.models.enums import ActorType, AuditEventType, SessionStatus
+from app.models import AuditLog, RegistrationSession, Store
+from app.models.enums import (
+    ActorType,
+    AttributeCode,
+    AuditEventType,
+    RegistrationMode,
+    SessionStatus,
+)
 from app.schemas.session import RegistrationSessionCreate
 from app.services.audit import record_event
-from app.services.errors import SessionConflict, SessionExpired, SessionNotFound, StoreNotFound
+from app.services.errors import SessionExpired, SessionNotFound, StoreNotFound
+
+_RESULT_STATUSES = {
+    SessionStatus.COMPLETED,
+    SessionStatus.REGISTRATION_FAILED,
+}
+_VERIFICATION_METHOD = "MOCK_JPKI_PF"
 
 # 期限切れ扱いにできる（＝まだ本人確認へ進んでいない）状態
 _PRE_VERIFICATION_STATUSES = {SessionStatus.CREATED, SessionStatus.OPENED}
@@ -88,8 +100,9 @@ def get_public_session(db: Session, public_token: str) -> RegistrationSession:
 
     - 見つからなければ SessionNotFound
     - 期限切れなら EXPIRED へ遷移して SessionExpired
-    - 完了済み・取消済みなど再利用不可なら SessionConflict
     - CREATED なら OPENED へ遷移し SESSION_OPENED を記録（QR 読取に相当）
+    - CANCELLED / COMPLETED / REGISTRATION_FAILED はそのまま返す（画面で結果を出すため。
+      再利用の禁止は consent / verifications 側の状態チェックで行う）
     """
     session = load_by_token(db, public_token)
     expire_if_needed(db, session)
@@ -97,8 +110,6 @@ def get_public_session(db: Session, public_token: str) -> RegistrationSession:
     status = SessionStatus(session.status)
     if status is SessionStatus.EXPIRED:
         raise SessionExpired(public_token)
-    if status in {SessionStatus.CANCELLED, SessionStatus.COMPLETED}:
-        raise SessionConflict(f"session is {status}: {public_token}")
 
     if status is SessionStatus.CREATED:
         session.status = SessionStatus.OPENED
@@ -120,3 +131,41 @@ def get_session_by_id(db: Session, session_id: object) -> RegistrationSession:
     if session is None:
         raise SessionNotFound(session_id)
     return session
+
+
+def public_result(db: Session, session: RegistrationSession) -> dict | None:
+    """完了 / 登録失敗のセッションについて、ユーザー向け結果表示に必要な情報を返す。
+
+    生年月日などの値は含めない（提供された属性コードのみ）。
+    """
+    if SessionStatus(session.status) not in _RESULT_STATUSES:
+        return None
+
+    is_age = set(session.required_attributes) == {AttributeCode.AGE_OVER_20.value}
+    verified_at = session.verification.verified_at if session.verification else None
+
+    completed = db.scalar(
+        select(AuditLog)
+        .where(AuditLog.session_id == session.id)
+        .where(AuditLog.event_type == AuditEventType.REGISTRATION_COMPLETED)
+        .order_by(AuditLog.occurred_at.desc())
+    )
+    provided: list[str] = []
+    age_result: str | None = None
+    if completed is not None:
+        if completed.provided_attributes:
+            provided = list(completed.provided_attributes.get("attributes", []))
+        age_result = completed.result
+
+    return {
+        "mode": (
+            RegistrationMode.AGE_VERIFICATION
+            if is_age
+            else RegistrationMode.MEMBER_REGISTRATION
+        ).value,
+        "provided_attributes": provided,
+        "age_check_result": age_result,
+        "verification_method": _VERIFICATION_METHOD,
+        "verified_at": verified_at.isoformat() if verified_at else None,
+        "failed": session.status == SessionStatus.REGISTRATION_FAILED,
+    }

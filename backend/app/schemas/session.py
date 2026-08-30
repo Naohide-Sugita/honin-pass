@@ -30,6 +30,17 @@ class RegistrationSessionCreated(BaseModel):
     expires_at: datetime
 
 
+class PublicSessionResult(BaseModel):
+    """完了 / 登録失敗時の結果表示用。生年月日などの値は含めない。"""
+
+    mode: str  # member_registration / age_verification
+    provided_attributes: list[str]
+    age_check_result: str | None = None  # PASS / FAIL（年齢確認モードのみ）
+    verification_method: str
+    verified_at: str | None = None
+    failed: bool = False
+
+
 class PublicSession(BaseModel):
     """ユーザー向けセッション取得レスポンス。
 
@@ -42,3 +53,4 @@ class PublicSession(BaseModel):
     required_attributes: list[str]
     status: str
     expires_at: datetime
+    result: PublicSessionResult | None = None
