@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.schemas.consent import ConsentCreate, ConsentResult
 from app.schemas.session import PublicSession
-from app.services import consent_service, session_service
+from app.schemas.verification import VerificationStarted
+from app.services import consent_service, session_service, verification_service
 from app.services.errors import (
     ConsentInvalid,
     SessionConflict,
@@ -83,4 +84,35 @@ def submit_consent(
         session_status=session.status,
         accepted=payload.accepted,
         attributes=consented,
+    )
+
+
+@router.post(
+    "/registration-sessions/{public_token}/verifications",
+    response_model=VerificationStarted,
+    status_code=status.HTTP_201_CREATED,
+)
+def start_verification(
+    public_token: str,
+    db: Session = Depends(get_db),
+) -> VerificationStarted:
+    try:
+        verification = verification_service.start_verification(db, public_token)
+    except SessionNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="session not found"
+        ) from exc
+    except SessionExpired as exc:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE, detail="このQRは期限切れです"
+        ) from exc
+    except SessionConflict as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
+
+    return VerificationStarted(
+        verification_id=verification.id,
+        provider=verification.provider,
+        status=verification.status,
     )

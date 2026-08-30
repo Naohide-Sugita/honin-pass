@@ -25,3 +25,8 @@ class SessionConflict(ServiceError):
 
 class ConsentInvalid(ServiceError):
     """同意内容が不正（要求外の属性、空の属性など）。"""
+
+
+class VerificationNotFound(ServiceError):
+    def __init__(self, verification_id: object) -> None:
+        super().__init__(f"identity verification not found: {verification_id}")
