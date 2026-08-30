@@ -6,7 +6,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import callbacks, mock, public, sessions
+from app.api import admin, callbacks, mock, public, sessions
 from app.core.config import get_settings
 
 # 必須の環境変数（DATABASE_URL など）が無ければ、ここで停止させる。
@@ -24,6 +24,7 @@ app.add_middleware(
 app.include_router(sessions.router)
 app.include_router(public.router)
 app.include_router(callbacks.router)
+app.include_router(admin.router)
 
 # Mock PF API は開発環境限定
 if settings.is_local:

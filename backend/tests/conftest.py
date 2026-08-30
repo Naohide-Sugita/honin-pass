@@ -10,6 +10,9 @@
 import os
 from collections.abc import Iterator
 
+# app.main を import する前に、テスト用の設定値を環境変数で固定する。
+os.environ["ADMIN_API_KEY"] = "test-admin-key"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
@@ -80,6 +83,11 @@ def client(db: Session) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def admin_headers() -> dict[str, str]:
+    return {"X-Admin-Key": "test-admin-key"}
 
 
 @pytest.fixture

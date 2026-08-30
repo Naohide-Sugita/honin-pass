@@ -31,6 +31,9 @@ class Settings(BaseSettings):
         default="http://localhost:3000,http://127.0.0.1:3000"
     )
 
+    # 管理 API のキー。空なら管理 API は常に 401（fail closed）。
+    admin_api_key: str = Field(default="")
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

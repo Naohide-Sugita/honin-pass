@@ -31,6 +31,7 @@ services:
       DATABASE_URL: postgresql+psycopg://honin:honin@postgres:5432/honin_pass
       PUBLIC_BASE_URL: "http://${LAN_HOST:-localhost}:3000"
       CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://${LAN_HOST:-localhost}:3000"
+      ADMIN_API_KEY: "${ADMIN_API_KEY:-dev-admin-key}"
     ports:
       - "8000:8000"
     volumes:
