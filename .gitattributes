@@ -1,0 +1,9 @@
+# 改行コードを LF に統一（Windows で編集してもリポジトリ上は LF）
+* text=auto eol=lf
+
+# バイナリ扱い
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary

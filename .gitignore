@@ -1,0 +1,47 @@
+# --- Python (backend) ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / Next.js (frontend) ---
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# --- Playwright (e2e) ---
+e2e/test-results/
+e2e/playwright-report/
+e2e/.cache/
+
+# --- 環境変数・秘密情報 ---
+.env
+.env.*
+!.env.example
+
+# --- Docker ---
+*.pid
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- エディタ ---
+.vscode/
+.idea/
+*.swp
+
+# --- 作業用ファイル（手元のみ。git 管理しない） ---
+Note_本人パス/
+/CLAUDE.md
